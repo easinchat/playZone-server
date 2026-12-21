@@ -18,6 +18,7 @@ async function run() {
 
     const db = client.db("playZone");
     const facilitiesCollection = db.collection("facilities");
+    const bookingsCollection = db.collection("bookings");
 
     app.post("/facilities", async (req, res) => {
       const query = req.body;
@@ -37,9 +38,15 @@ async function run() {
     });
 
     app.get("/facilities", async (req, res) => {
-      const page = parseInt(req.query.page) || 1;
+      const page = req.query.page;
+
+      if (!page) {
+        const result = await facilitiesCollection.find().toArray();
+        return res.json(result);
+      }
+
       const limit = 9;
-      const skip = (page - 1) * limit;
+      const skip = (parseInt(page) - 1) * limit;
       const result = await facilitiesCollection
         .find()
         .skip(skip)
@@ -51,6 +58,20 @@ async function run() {
       res.json({ result, totalFacilities });
     });
 
+    // BOOKING
+
+    app.get("/booking", async (req, res) => {
+      const query = req.body;
+      const result = await bookingsCollection.find(query).toArray();
+      res.json(result);
+    });
+
+    app.post("/booking", async (req, res) => {
+      const query = req.body;
+      const result = await bookingsCollection.insertOne(query);
+      console.log(result);
+      res.json(result);
+    });
     await client.db("admin").command({ ping: 1 });
 
     console.log(
