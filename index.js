@@ -37,6 +37,13 @@ async function run() {
       res.json(result);
     });
 
+    app.get("/facilities/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await facilitiesCollection.findOne(query);
+      res.json(result);
+    });
+
     app.get("/facilities", async (req, res) => {
       const page = req.query.page;
 
@@ -61,7 +68,8 @@ async function run() {
     // BOOKING
 
     app.get("/booking", async (req, res) => {
-      const query = req.body;
+      const email = req.query.email;
+      const query = { email: email };
       const result = await bookingsCollection.find(query).toArray();
       res.json(result);
     });
