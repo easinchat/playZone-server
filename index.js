@@ -45,6 +45,13 @@ async function run() {
     });
 
     app.get("/facilities", async (req, res) => {
+      const email = req.query.email;
+      const query = { owner_email: email };
+      const result = await facilitiesCollection.find(query).toArray();
+      res.json(result);
+    });
+
+    app.get("/all-facilities", async (req, res) => {
       const page = req.query.page;
 
       if (!page) {
