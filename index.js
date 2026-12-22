@@ -20,6 +20,8 @@ async function run() {
     const facilitiesCollection = db.collection("facilities");
     const bookingsCollection = db.collection("bookings");
 
+    // Facilities
+
     app.post("/facilities", async (req, res) => {
       const query = req.body;
       const doc = {
@@ -51,6 +53,14 @@ async function run() {
       res.json(result);
     });
 
+    app.patch("/facilities/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const updateDoc = { $set: req.body };
+      const result = await facilitiesCollection.updateOne(query, updateDoc);
+      res.json(result);
+    });
+
     app.get("/all-facilities", async (req, res) => {
       const page = req.query.page;
 
@@ -58,7 +68,6 @@ async function run() {
         const result = await facilitiesCollection.find().toArray();
         return res.json(result);
       }
-
       const limit = 9;
       const skip = (parseInt(page) - 1) * limit;
       const result = await facilitiesCollection
@@ -72,7 +81,14 @@ async function run() {
       res.json({ result, totalFacilities });
     });
 
-    // BOOKING
+    app.delete("/facilities/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await facilitiesCollection.deleteOne(query);
+      res.json(result);
+    });
+
+    // BOOKINGS
 
     app.get("/booking", async (req, res) => {
       const email = req.query.email;
