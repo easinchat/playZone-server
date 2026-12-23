@@ -14,7 +14,7 @@ const client = new MongoClient(uri);
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();
 
     const db = client.db("playZone");
     const facilitiesCollection = db.collection("facilities");
@@ -63,20 +63,29 @@ async function run() {
 
     app.get("/all-facilities", async (req, res) => {
       const page = req.query.page;
+      const search = req.query.search || "";
 
+      const query = search
+        ? {
+            name: {
+              $regex: search,
+              $options: "i",
+            },
+          }
+        : {};
       if (!page) {
-        const result = await facilitiesCollection.find().toArray();
+        const result = await facilitiesCollection.find(query).toArray();
         return res.json(result);
       }
       const limit = 9;
       const skip = (parseInt(page) - 1) * limit;
       const result = await facilitiesCollection
-        .find()
+        .find(query)
         .skip(skip)
         .limit(limit)
         .toArray();
 
-      const totalFacilities = await facilitiesCollection.countDocuments();
+      const totalFacilities = await facilitiesCollection.countDocuments(query);
 
       res.json({ result, totalFacilities });
     });
@@ -118,7 +127,7 @@ async function run() {
       res.json(result);
     });
 
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
 
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!",
